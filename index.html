@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn thi Trắc nghiệm</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Ôn thi Trắc nghiệm</h1>
+        <p class="subtitle">Chọn môn học bên dưới để bắt đầu làm bài.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="subject-grid" id="subject-grid" aria-label="Danh sách môn học">
+        <a class="subject-card" href="./csdl/index.html" data-subject="csdl">
+          <div class="card-top">
+            <span class="badge">CSDL</span>
+            <span class="status-pill" data-status="csdl">Chưa làm</span>
+          </div>
+          <h2>Cơ sở dữ liệu - SQL</h2>
+          <p class="desc">Bộ đề ôn thi kết thúc học phần CSDL: thực hành câu lệnh SQL (Bán hàng, QL Điểm, QL Sinh viên).</p>
+          <div class="card-foot">
+            <span class="meta">94 câu trắc nghiệm</span>
+            <span class="cta">Vào làm bài →</span>
+          </div>
+        </a>
+
+        <a class="subject-card" href="./KTCB/index.html" data-subject="ktcb">
+          <div class="card-top">
+            <span class="badge">KTCB</span>
+            <span class="status-pill" data-status="ktcb">Chưa làm</span>
+          </div>
+          <h2>Kiểm toán căn bản</h2>
+          <p class="desc">Tổng hợp câu hỏi trắc nghiệm ôn thi học phần Kiểm toán căn bản (Phần B1, B2, B3), tự động đảo đáp án.</p>
+          <div class="card-foot">
+            <span class="meta">137 câu trắc nghiệm</span>
+            <span class="cta">Vào làm bài →</span>
+          </div>
+        </a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      function readJson(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      const subjects = [
+        {
+          id: "csdl",
+          sessionKey: "csdl_quiz_session_v1",
+          historyKey: "csdl_quiz_history_v1"
+        },
+        {
+          id: "ktcb",
+          sessionKey: "ktcb_quiz_session_v1_all",
+          historyKey: "ktcb_quiz_history_v1"
+        }
+      ];
+
+      subjects.forEach(({ id, sessionKey, historyKey }) => {
+        const pill = document.querySelector(`[data-status="${id}"]`);
+        if (!pill) return;
+
+        const session = readJson(sessionKey);
+        const history = readJson(historyKey);
+        const answered =
+          session && session.answers && typeof session.answers === "object"
+            ? Object.keys(session.answers).length
+            : 0;
+        const total = session && Array.isArray(session.order) ? session.order.length : 0;
+
+        if (answered > 0 && total > 0) {
+          pill.textContent = `Đang làm: ${answered}/${total}`;
+          pill.classList.add("in-progress");
+        } else if (Array.isArray(history) && history.length > 0) {
+          const last = history[0];
+          pill.textContent = `Gần nhất: ${last.score}/${last.total} (${last.percent}%)`;
+          pill.classList.add("done");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
